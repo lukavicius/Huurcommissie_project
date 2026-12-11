@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huurrecht assistant on TULIP</title>
+<meta name="claude:search" content="A single 16:9 slide-sized architecture diagram, white lines on black, of a retrieval-augmented chat assistant for Dutch tenancy law that uses the TU Delft TULIP LLM. Boxes and labelled arrows show the request path from browser question through freshness check, TULIP analysis, glossary expansion, local embedding, vector search, prompt building, TULIP generation, citation checks and rendering, plus the offline law index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE plain engineering slide, white on black as asked
+   IDEA a hand-drawn system block diagram from a design review
+   PICTURE one 1600x900 SVG: three zones (TULIP, our server, offline), boxes, labelled arrows
+   COLOUR black ground, white lines and text, grey for secondary, TU Delft cyan only for TULIP
+   TYPE IBM Plex Sans 600 + 400
+   LAYOUT the SVG fills the viewport at 16:9, letterboxed in black */
+html,body{margin:0;height:100%;background:#000}
+body{display:grid;place-items:center;overflow:hidden}
+svg{width:100vw;height:100vh;max-height:100vh;display:block}
+text{font-family:"IBM Plex Sans",Arial,sans-serif;fill:#fff}
+.t{font-size:17px;font-weight:600}
+.d{font-size:13.5px;fill:#b5b5b5}
+.n{font-size:13px;fill:#8a8a8a}
+.s{font-size:13.5px;fill:#8a8a8a;font-style:italic}
+.z{font-size:14px;fill:#8a8a8a}
+.a{font-size:13.5px;fill:#d0d0d0}
+.box{fill:#000;stroke:#fff;stroke-width:1.5}
+.tb{fill:#000;stroke:#00a6d6;stroke-width:2}
+.ob{fill:#000;stroke:#8a8a8a;stroke-width:1.2;stroke-dasharray:5 4}
+.zone{fill:none;stroke:#3a3a3a;stroke-width:1;stroke-dasharray:6 5}
+.ar{fill:none;stroke:#fff;stroke-width:1.5;marker-end:url(#w)}
+.at{fill:none;stroke:#00a6d6;stroke-width:1.5;marker-end:url(#c)}
+.ao{fill:none;stroke:#8a8a8a;stroke-width:1.3;stroke-dasharray:5 4;marker-end:url(#g)}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Architecture of the tenancy-law assistant on TULIP: a question goes from the browser through a freshness check, a TULIP analysis call, glossary expansion, local embedding, vector search over an offline-built law index, prompt building, a TULIP generation call, citation checks and rendering back to the browser.">
+ <defs>
+  <marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+  <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00a6d6"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8a8a"/></marker>
+ </defs>
+
+ <text x="40" y="50" style="font-size:26px;font-weight:600">Huurrecht assistant: from question to cited answer</text>
+ <text x="40" y="76" class="d">Two calls to the TU Delft TULIP LLM per question. Retrieval, prompt building and citation checks run on our own server.</text>
+
+ <!-- zones -->
+ <rect class="zone" x="185" y="100" width="1260" height="170" style="stroke:#0f5f78"/>
+ <text x="197" y="122" class="z" style="fill:#00a6d6">TULIP · TU Delft network (eduVPN off campus) · OpenAI-compatible API</text>
+ <rect class="zone" x="185" y="300" width="1260" height="290"/>
+ <text x="197" y="322" class="z">Our server · local, no API cost</text>
+ <rect class="zone" x="185" y="640" width="1260" height="210"/>
+ <text x="197" y="662" class="z">Prepared offline · python main.py update (daily)</text>
+
+ <!-- TULIP calls -->
+ <rect class="tb" x="265" y="140" width="210" height="110"/>
+ <text x="277" y="164" class="n" style="fill:#00a6d6">2</text>
+ <text x="277" y="188" class="t">Analyse question</text>
+ <text x="277" y="212" class="d">chat call, JSON out:</text>
+ <text x="277" y="230" class="d">language, role, queries,</text>
+ <text x="277" y="248" class="d" style="font-size:13px">missing facts, in scope?</text>
+
+ <rect class="tb" x="945" y="140" width="280" height="110"/>
+ <text x="957" y="164" class="n" style="fill:#00a6d6">7</text>
+ <text x="957" y="188" class="t">Generate answer</text>
+ <text x="957" y="212" class="d">chat call, user's language,</text>
+ <text x="957" y="230" class="d">every claim tagged [P1]…[Pn]</text>
+
+ <!-- browser in / out -->
+ <rect class="box" x="30" y="400" width="140" height="120"/>
+ <text x="42" y="448" class="t">Browser</text>
+ <text x="42" y="472" class="d">question, role,</text>
+ <text x="42" y="490" class="d">last chat turns</text>
+
+ <rect class="box" x="1460" y="400" width="120" height="120"/>
+ <text x="1472" y="448" class="t">Answer</text>
+ <text x="1472" y="472" class="d">cited, linked,</text>
+ <text x="1472" y="490" class="d">+ disclaimer</text>
+
+ <!-- server boxes: x = 200 + i*180, w 150 -->
+ <rect class="box" x="200" y="400" width="150" height="120"/>
+ <text x="212" y="424" class="n">1</text><text x="212" y="448" class="t">Freshness check</text>
+ <text x="212" y="472" class="d">law index updated</text><text x="212" y="490" class="d">≤ 30 days ago</text>
+ <text x="212" y="508" class="s">stop if stale</text>
+
+ <rect class="box" x="380" y="400" width="150" height="120"/>
+ <text x="392" y="424" class="n">3</text><text x="392" y="448" class="t">Glossary terms</text>
+ <text x="392" y="472" class="d">everyday → legal</text><text x="392" y="490" class="d">borg → waarborgsom</text>
+
+ <rect class="box" x="560" y="400" width="150" height="120"/>
+ <text x="572" y="424" class="n">4</text><text x="572" y="448" class="t">Embed queries</text>
+ <text x="572" y="472" class="d">bge-m3 on server</text><text x="572" y="490" class="d">1024-d vectors</text>
+
+ <rect class="box" x="740" y="400" width="150" height="120"/>
+ <text x="752" y="424" class="n">5</text><text x="752" y="448" class="t">Vector search</text>
+ <text x="752" y="472" class="d">cosine + RRF</text><text x="752" y="490" class="d">→ ≤ 6 articles</text>
+ <text x="752" y="508" class="s">stop if no hits</text>
+
+ <rect class="box" x="920" y="400" width="150" height="120"/>
+ <text x="932" y="424" class="n">6</text><text x="932" y="448" class="t">Build prompt</text>
+ <text x="932" y="472" class="d">rules + each lid</text><text x="932" y="490" class="d">as [P1]…[Pn]</text>
+
+ <rect class="box" x="1100" y="400" width="150" height="120"/>
+ <text x="1112" y="424" class="n">8</text><text x="1112" y="448" class="t">Check citations</text>
+ <text x="1112" y="472" class="d">markers ∈ sent set</text><text x="1112" y="490" class="d">coverage ≥ 0.95</text>
+ <text x="1112" y="508" class="s">fail → withhold</text>
+
+ <rect class="box" x="1280" y="400" width="150" height="120"/>
+ <text x="1292" y="424" class="n">9</text><text x="1292" y="448" class="t">Render + log</text>
+ <text x="1292" y="472" class="d">official lid text</text><text x="1292" y="490" class="d">+ link, disclaimer</text>
+ <text x="1292" y="508" class="d">redacted log</text>
+
+ <!-- request path -->
+ <path class="ar" d="M170 460H198"/>
+ <path class="at" d="M300 400V252"/><text x="308" y="340" class="a">question</text>
+ <path class="at" d="M440 250V398"/><text x="448" y="340" class="a">JSON</text>
+ <path class="ar" d="M530 460H558"/>
+ <path class="ar" d="M710 460H738"/>
+ <path class="ar" d="M890 460H918"/>
+ <path class="at" d="M1020 400V252"/><text x="1028" y="340" class="a">prompt + passages</text>
+ <path class="at" d="M1170 250V398"/><text x="1178" y="340" class="a">answer + [P#]</text>
+ <path class="ar" d="M1250 460H1278"/>
+ <path class="ar" d="M1430 460H1458"/>
+ <text x="257" y="565" class="s">step 2 says out of scope → stop</text>
+
+ <!-- offline: x = 200 + i*155, w 130 -->
+ <rect class="ob" x="200" y="700" width="130" height="84"/>
+ <text x="211" y="728" class="t" style="font-size:15px">Download</text><text x="211" y="750" class="d" style="font-size:12.5px">wetten.overheid.nl</text><text x="211" y="768" class="d" style="font-size:12.5px">BWB XML</text>
+ <rect class="ob" x="355" y="700" width="130" height="84"/>
+ <text x="366" y="728" class="t" style="font-size:15px">Verify</text><text x="366" y="750" class="d" style="font-size:12.5px">SHA-512 vs</text><text x="366" y="768" class="d" style="font-size:12.5px">official manifest</text>
+ <rect class="ob" x="510" y="700" width="130" height="84"/>
+ <text x="521" y="728" class="t" style="font-size:15px">Parse</text><text x="521" y="750" class="d" style="font-size:12.5px">one passage</text><text x="521" y="768" class="d" style="font-size:12.5px">per lid</text>
+ <rect class="ob" x="665" y="700" width="130" height="84"/>
+ <text x="676" y="728" class="t" style="font-size:15px">Embed</text><text x="676" y="750" class="d" style="font-size:12.5px">bge-m3,</text><text x="676" y="768" class="d" style="font-size:12.5px">all passages</text>
+ <rect class="ob" x="820" y="700" width="130" height="84"/>
+ <text x="831" y="728" class="t" style="font-size:15px">Vector index</text><text x="831" y="750" class="d" style="font-size:12.5px">739 passages</text><text x="831" y="768" class="d" style="font-size:12.5px">+ .npy matrix</text>
+ <path class="ao" d="M330 742H353"/><path class="ao" d="M485 742H508"/><path class="ao" d="M640 742H663"/><path class="ao" d="M795 742H818"/>
+ <path class="ao" d="M870 700V522"/><text x="878" y="620" class="a">loaded at start-up</text>
+
+ <!-- legend -->
+ <path class="ar" d="M1020 712H1070"/><text x="1082" y="717" class="d">request path</text>
+ <path class="at" d="M1020 742H1070"/><text x="1082" y="747" class="d">TULIP chat call</text>
+ <path class="ao" d="M1020 772H1070"/><text x="1082" y="777" class="d">offline / at start-up</text>
+ <text x="1020" y="812" class="s">stop = fixed safe message, never a guess</text>
+</svg>
+</body>
+</html>

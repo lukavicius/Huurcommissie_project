@@ -1,0 +1,88 @@
+{
+  "_comment": "Laws loaded into the knowledge base. Text is fetched from the official BWB repository (wetten.overheid.nl). 'articles' restricts which articles are indexed (inclusive numeric range on the article number, suffixes like 248a included). Add a law by adding an entry; then run `python main.py update`. 'annexes': true also indexes the annexes (bijlagen), one passage per lettered item.",
+  "laws": [
+    {
+      "bwb_id": "BWBR0005290",
+      "title": "Burgerlijk Wetboek Boek 7",
+      "short": "BW",
+      "article_prefix": "7:",
+      "articles": {
+        "from": 201,
+        "to": 310
+      },
+      "scope_note": "Titel 7.4 Huur (art. 7:201-7:310)"
+    },
+    {
+      "bwb_id": "BWBR0014315",
+      "title": "Uitvoeringswet huurprijzen woonruimte",
+      "short": "Uhw",
+      "article_prefix": "",
+      "articles": null,
+      "scope_note": "Volledige wet"
+    },
+    {
+      "bwb_id": "BWBR0003237",
+      "title": "Besluit huurprijzen woonruimte",
+      "short": "Bhw",
+      "article_prefix": "",
+      "articles": null,
+      "scope_note": "Volledige AMvB (excl. bijlagen/puntenstelsel-tabellen, zie DECISIONS.md)"
+    },
+    {
+      "bwb_id": "BWBR0005289",
+      "title": "Burgerlijk Wetboek Boek 6",
+      "short": "BW",
+      "article_prefix": "6:",
+      "articles": {
+        "from": 262,
+        "to": 265
+      },
+      "scope_note": "Opschorting en ontbinding (art. 6:262-6:265)"
+    },
+    {
+      "bwb_id": "BWBR0048028",
+      "title": "Wet goed verhuurderschap",
+      "short": "Wgv",
+      "article_prefix": "",
+      "articles": null,
+      "scope_note": "Volledige wet"
+    },
+    {
+      "bwb_id": "BWBR0048259",
+      "title": "Besluit goed verhuurderschap",
+      "short": "Bgv",
+      "article_prefix": "",
+      "articles": null,
+      "scope_note": "Volledige AMvB"
+    },
+    {
+      "bwb_id": "BWBR0014931",
+      "title": "Besluit kleine herstellingen",
+      "short": "Bkh",
+      "article_prefix": "",
+      "articles": null,
+      "scope_note": "Volledige AMvB incl. bijlage",
+      "annexes": true
+    },
+    {
+      "bwb_id": "BWBR0014932",
+      "title": "Besluit servicekosten",
+      "short": "Bsk",
+      "article_prefix": "",
+      "articles": null,
+      "scope_note": "Volledige AMvB incl. bijlage",
+      "annexes": true
+    },
+    {
+      "bwb_id": "BWBR0002565",
+      "title": "Overgangswet nieuw Burgerlijk Wetboek",
+      "short": "Ow",
+      "article_prefix": "",
+      "articles": {
+        "from": 205,
+        "to": 208
+      },
+      "scope_note": "Overgangsrecht huur (art. 205-208j), o.a. art. 208ha (Wet vaste huurcontracten) en 208e (Wet betaalbare huur)"
+    }
+  ]
+}

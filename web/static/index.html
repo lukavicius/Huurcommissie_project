@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Huurrecht-assistent</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 15 16 6l11 9v11a1 1 0 0 1-1 1h-6v-8h-8v8H6a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1 data-i18n="title">Huurrecht-assistent</h1>
+        <p class="tagline" data-i18n="tagline">Informatie uit de Nederlandse huurwet, met bron</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Rol" id="roleSeg">
+        <button role="radio" data-role="tenant" data-i18n="tenant">Huurder</button>
+        <button role="radio" data-role="landlord" data-i18n="landlord">Verhuurder</button>
+        <button role="radio" data-role="" data-i18n="either">Beide</button>
+      </div>
+      <div class="seg small" role="radiogroup" aria-label="Taal / Language" id="langSeg">
+        <button role="radio" data-lang="nl">NL</button>
+        <button role="radio" data-lang="en">EN</button>
+      </div>
+      <button class="ghost" id="newChat" data-i18n="newChat">Nieuw gesprek</button>
+    </div>
+  </header>
+
+  <div class="statusbar" id="statusbar" aria-live="polite"></div>
+
+  <div class="layout">
+    <main class="chat" id="chat">
+      <section class="welcome" id="welcome">
+        <h2 data-i18n="welcomeTitle">Stel een vraag over huren of verhuren</h2>
+        <p data-i18n="welcomeText">De assistent zoekt in de officiële wetteksten en laat bij elke uitspraak zien uit welk artikel en lid die komt. Klik op een bronnummer om de letterlijke wettekst te lezen.</p>
+        <div class="examples" id="examples"></div>
+        <ul class="facts">
+          <li data-i18n="fact1">Antwoorden komen alleen uit de geladen wetten, niet uit rechtspraak of beleid.</li>
+          <li data-i18n="fact2">Dit is informatie, geen juridisch advies.</li>
+          <li data-i18n="fact3">Je kunt in het Nederlands of Engels vragen; de wettekst blijft Nederlands.</li>
+        </ul>
+      </section>
+      <div class="messages" id="messages" aria-live="polite"></div>
+    </main>
+
+    <aside class="source-panel" id="sourcePanel" aria-hidden="true" aria-labelledby="srcTitle">
+      <div class="sp-head">
+        <div>
+          <p class="sp-kicker" data-i18n="officialText">Officiële tekst, letterlijk</p>
+          <h3 id="srcTitle"></h3>
+        </div>
+        <button class="icon" id="closePanel" aria-label="Sluiten">✕</button>
+      </div>
+      <p class="sp-crumb" id="srcCrumb"></p>
+      <blockquote class="sp-quote" id="srcText" lang="nl"></blockquote>
+      <dl class="sp-meta" id="srcMeta"></dl>
+      <a class="sp-link" id="srcLink" target="_blank" rel="noopener" data-i18n="openOfficial">Bekijk op wetten.overheid.nl ↗</a>
+    </aside>
+  </div>
+
+  <footer class="composer">
+    <form id="form">
+      <textarea id="input" rows="1" maxlength="2000" required></textarea>
+      <button type="submit" class="send" id="send" aria-label="Verstuur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <p class="privacy" id="privacy"></p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

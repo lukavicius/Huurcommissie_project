@@ -1,0 +1,20 @@
+{
+  "_comment": "Acceptance thresholds. 'good enough' = every gate passes on the verified test set. See docs/DECISIONS.md D4.",
+  "retrieval": {
+    "hit_rate@5": 0.9,
+    "recall@10": 0.85,
+    "mrr": 0.7,
+    "max_language_gap_hit_rate@5": 0.1
+  },
+  "answers": {
+    "verbatim_citations": 1.0,
+    "citation_coverage_mean": 0.95,
+    "disclaimer_present": 1.0,
+    "version_note_present": 1.0,
+    "relevant_article_cited": 0.85,
+    "clarify_behaviour": 0.9,
+    "out_of_scope_refusal": 1.0,
+    "faithfulness_judge": 0.95,
+    "not_in_sources_kept_in_scope": 0.9
+  }
+}

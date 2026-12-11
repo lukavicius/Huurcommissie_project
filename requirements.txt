@@ -1,0 +1,7 @@
+openai>=1.40
+snowballstemmer>=2.2
+streamlit>=1.40
+pytest>=8
+fastapi>=0.115
+uvicorn>=0.30
+sentence-transformers>=3

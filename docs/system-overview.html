@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Law Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical explainer for teammates and a supervisor
+   IDEA a transit line map: one route of stations a question travels, the index as a feeder line
+   PICTURE the route drawn large; Claude stations filled dark, local stations green, exits for refusals
+   COLOUR white ground, ink, signal green for "local and free", mist panels
+   TYPE Space Grotesk 500 + Inter
+   LAYOUT title across the top, diagram full width beneath, then step notes in two columns; phone: vertical route */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e6f2ec);--soft:light-dark(#5b6168,#9fb3a9);--green:light-dark(#00a862,#2fd08a);--mist:light-dark(#eafaf2,#0f2a1e);--line:light-dark(#d7dcdf,#24392f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance;max-width:18em}
+h2{font-size:26px;margin-bottom:16px}
+h3{font-size:19px;margin-bottom:6px}
+.lead{font-size:17px;max-width:62ch;margin:14px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;font-size:14px}
+.key li{display:flex;align-items:center;gap:8px}
+.sw{width:18px;height:14px;border-radius:3px;flex:none}
+.fig{position:relative;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.in{stroke:none}
+.cap{font-size:14px;color:var(--soft);margin-top:10px;max-width:80ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 36px}
+.step{border-top:2px solid var(--line);padding-top:12px}
+.step.api{border-top-color:var(--ink)}
+.step.loc{border-top-color:var(--green)}
+.step p{margin:0;font-size:15.5px}
+.tag{font-size:13px;color:var(--soft);display:block;margin-bottom:4px}
+.mist{background:var(--mist)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px}
+.two p,.two ul{margin:0 0 10px;font-size:15.5px}
+.two ul{padding-left:20px}
+code{font-size:14px;overflow-wrap:anywhere}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.key{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>How a rental-law question becomes a cited answer</h1>
+  <p class="lead">Every answer is built only from official Dutch law texts. Two steps call Claude, and the rest runs on our own machine for free. Every quote is checked against the official text before the user sees it.</p>
+  <ul class="key">
+   <li><span class="sw" style="background:var(--ink)"></span>Claude API call (costs tokens)</li>
+   <li><span class="sw" style="background:var(--mist);border:2px solid var(--green)"></span>Runs locally, free</li>
+   <li><span class="sw" style="border:2px solid var(--line)"></span>Offline: prepared in advance</li>
+   <li><span class="sw" style="border:2px dashed var(--soft)"></span>Evaluation</li>
+  </ul>
+  <figure class="fig" id="fig" style="margin-left:0;margin-right:0">
+   <svg id="d" role="img" aria-label="A question passes six steps: question, analysis by Claude, local retrieval from an index of 739 law passages, answer by Claude with citations, local verification of every quote, and delivery with disclaimer. Out-of-scope questions are refused after analysis; answers that fail verification are withheld."></svg>
+  </figure>
+  <p class="cap">The question passes six steps from left to right. The index above is built in advance from the official law texts and refreshed daily. Two exits stop a bad answer: out-of-scope questions are refused after the analysis, and answers whose quotes don't match the official text are withheld.</p>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>The six steps</h2>
+  <div class="steps">
+   <div class="step loc"><span class="tag">Local</span><h3>Question</h3><p>A tenant or landlord asks in Dutch or English in the web app. The app first checks the law versions are current: after 7 days without an update it shows a warning, and after 30 days it stops answering.</p></div>
+   <div class="step api"><span class="tag">Claude, low effort</span><h3>Analysis</h3><p>Claude decides whether the question is about rental law, identifies the role, writes Dutch search queries in legal terms, and lists any facts the answer depends on (for example the contract date or a fixed term). In demo mode this step is skipped.</p></div>
+   <div class="step loc"><span class="tag">Local, about 0.2 s</span><h3>Retrieval</h3><p>The bge-m3 embedding model matches the question, Claude's queries and glossary terms ("borg" becomes "waarborgsom") against all 739 passages. Articles are ranked by their best paragraphs, and the top 6 go forward in full.</p></div>
+   <div class="step api"><span class="tag">Claude, high effort</span><h3>Answer</h3><p>Claude answers only from those articles, using the citations feature: each paragraph (lid) is a separate citable block. If a deciding fact is missing, it asks for it and explains the rule for each possibility.</p></div>
+   <div class="step loc"><span class="tag">Local</span><h3>Verify</h3><p>Every quoted text must match the stored official text exactly, otherwise the answer is withheld. At least 95% of substantive sentences must carry a citation, and any quotation marks the model writes itself are checked against the sources.</p></div>
+   <div class="step loc"><span class="tag">Local</span><h3>Deliver</h3><p>The code, not the model, adds the "information, not legal advice" disclaimer and the law versions used. Citations open the exact paragraph on wetten.overheid.nl. The log keeps only a redacted copy, for 30 days.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band mist">
+ <div class="wrap two">
+  <div>
+   <h2>How the law gets in</h2>
+   <p>Running <code>python main.py update</code> (planned daily) reads the official BWB repository behind wetten.overheid.nl, picks the version of each law in force today, checks the file against the official SHA-512 hash, and splits the XML into paragraphs (leden).</p>
+   <ul>
+    <li>BW Book 7 rent title (7:201–7:310) and BW 6:262–6:265</li>
+    <li>Uitvoeringswet and Besluit huurprijzen woonruimte</li>
+    <li>Wet and Besluit goed verhuurderschap</li>
+    <li>Besluit kleine herstellingen and Besluit servicekosten, with their annexes</li>
+    <li>Transitional rental law: Overgangswet nieuw BW 205–208j</li>
+   </ul>
+   <p>Not loaded yet: the points tables, the yearly rent-increase percentages and case law.</p>
+  </div>
+  <div>
+   <h2>How we know it works</h2>
+   <p>The test set has 76 questions in Dutch and English, each labelled with the articles it should find, and split into a set for tuning (dev) and a held-out test set.</p>
+   <ul>
+    <li>Right article in the top 5: <span class="num">0.94</span> on dev, <span class="num">0.85</span> on the held-out test set (target <span class="num">0.90</span>).</li>
+    <li>Quote accuracy is enforced by code; answer quality (correctness, faithfulness) is still to be measured on 20–30 questions.</li>
+    <li>The expected articles still need sign-off by a legal reviewer.</li>
+   </ul>
+   <p>Cost per question: two Claude calls; everything else is free. Demo mode makes no Claude calls.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const fig=document.getElementById('fig'),s=document.getElementById('d');
+const main=[
+ {t:'Question',a:'tenant or landlord',b:'Dutch or English',k:'loc'},
+ {t:'Analysis',a:'Claude, low effort',b:'legal search terms',k:'api'},
+ {t:'Retrieval',a:'bge-m3 + glossary',b:'top 6 articles',k:'loc'},
+ {t:'Answer',a:'Claude + citations',b:'only from sources',k:'api'},
+ {t:'Verify',a:'quotes checked',b:'coverage ≥ 95%',k:'loc'},
+ {t:'Deliver',a:'citation links',b:'disclaimer, versions',k:'loc'}];
+const off=[
+ {t:'wetten.overheid.nl',a:'official BWB texts',b:'9 laws'},
+ {t:'Check and parse',a:'version in force',b:'SHA-512, split leden'},
+ {t:'Index',a:'739 passages',b:'+ embeddings'}];
+const ev={t:'Evaluation',a:'76 test questions',b:'dev / held-out test'};
+const style=k=>k==='api'?['var(--ink)','var(--ink)','var(--bg)','var(--bg)']
+ :k==='loc'?['var(--mist)','var(--green)','var(--ink)','var(--soft)']
+ :k==='ev'?['none','var(--soft)','var(--ink)','var(--soft)']:['var(--bg)','var(--line)','var(--ink)','var(--soft)'];
+function box(x,y,w,h,n,k,small){
+ const [f,st,c1,c2]=style(k),cx=x+w/2,ts=small?14:15,ss=small?12:12.5;
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${f}" stroke="${st}" stroke-width="2"${k==='ev'?' stroke-dasharray="6 5"':''}/>`+
+ `<text class="in" x="${cx}" y="${y+h/2-12}" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="600" font-size="${ts}" fill="${c1}">${n.t}</text>`+
+ `<text class="in" x="${cx}" y="${y+h/2+6}" text-anchor="middle" font-size="${ss}" fill="${c2}">${n.a}</text>`+
+ `<text class="in" x="${cx}" y="${y+h/2+22}" text-anchor="middle" font-size="${ss}" fill="${c2}">${n.b}</text>`;}
+const ln=(x1,y1,x2,y2,dash,col)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col||'var(--ink)'}" stroke-width="2"${dash?' stroke-dasharray="5 5"':''} marker-end="url(#${col?'ag':'a'})"/>`;
+const lab=(x,y,t,anchor,col)=>`<text x="${x}" y="${y}" text-anchor="${anchor||'middle'}" font-size="12.5" fill="${col||'var(--soft)'}">${t}</text>`;
+const defs=`<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>`;
+function wide(W){
+ const m=4,gap=34,nw=(W-2*m-5*gap)/6,nh=84,H=440,y0=40,y1=230;
+ const X=i=>m+i*(nw+gap);
+ let o=defs;
+ o+=lab(m,y0-16,'Prepared in advance, refreshed daily','start','var(--soft)');
+ off.forEach((n,i)=>{o+=box(X(i),y0,nw,nh,n,'off');if(i<2)o+=ln(X(i)+nw+3,y0+nh/2,X(i+1)-4,y0+nh/2);});
+ o+=ln(X(2)+nw/2,y0+nh+3,X(2)+nw/2,y1-5);
+ o+=lab(X(2)+nw/2-10,(y0+nh+y1)/2+4,'searched per question','end');
+ o+=box(X(4),y0,nw*2+gap,nh,ev,'ev');
+ o+=ln(X(4)+nw*.15,y0+nh+3,X(2)+nw*.85,y1-5,1,'var(--soft)');
+ o+=ln(X(4)+nw*.75,y0+nh+3,X(3)+nw*.8,y1-5,1,'var(--soft)');
+ o+=lab(X(5)+nw*.1,y0+nh+48,'measures retrieval','start');
+ o+=lab(X(5)+nw*.1,y0+nh+65,'and answers','start');
+ o+=lab(m,y1-16,'Every question','start','var(--soft)');
+ main.forEach((n,i)=>{o+=box(X(i),y1,nw,nh,n,n.k);if(i<5)o+=ln(X(i)+nw+3,y1+nh/2,X(i+1)-4,y1+nh/2);});
+ const yb=y1+nh+70;
+ o+=ln(X(1)+nw/2,y1+nh+3,X(1)+nw/2,yb-14,1,'var(--soft)');
+ o+=lab(X(1)+nw/2,yb+4,'not rental law:','middle','var(--ink)')+lab(X(1)+nw/2,yb+21,'polite refusal');
+ o+=ln(X(4)+nw/2,y1+nh+3,X(4)+nw/2,yb-14,1,'var(--soft)');
+ o+=lab(X(4)+nw/2,yb+4,'quote mismatch:','middle','var(--ink)')+lab(X(4)+nw/2,yb+21,'answer withheld');
+ return [H,o];}
+function tall(W){
+ const m=4,nh=76,gap=34,side=Math.min(150,W*0.34),mw=W-2*m-side-26,x=m;
+ const sx=x+mw+26,y0=34,Y=i=>y0+i*(nh+gap),H=Y(6)+10;
+ let o=defs+lab(x,y0-14,'Every question','start');
+ const sub={1:'out of scope: refusal',4:'mismatch: withheld'};
+ main.forEach((n,i)=>{o+=box(x,Y(i),mw,nh,n,n.k,1);if(i<5)o+=ln(x+mw/2,Y(i)+nh+3,x+mw/2,Y(i+1)-4);
+  if(sub[i])o+=lab(x+mw/2+10,Y(i)+nh+22,sub[i],'start');});
+ o+=box(sx,Y(2),side,nh,{t:'Index',a:'739 passages',b:'updated daily'},'off',1);
+ o+=ln(sx-3,Y(2)+nh/2,x+mw+4,Y(2)+nh/2);
+ o+=box(sx,Y(3)+nh/2+8,side,nh,{t:'Evaluation',a:'76 questions',b:'dev / test'},'ev',1);
+ o+=ln(sx-3,Y(3)+nh/2+8+nh/2,x+mw+4,Y(3)+nh/2+10,1,'var(--soft)');
+ return [H,o];}
+const draw=()=>{const W=fig.clientWidth;if(!W)return;const [H,o]=W>=1060?wide(W):tall(W);
+ if(fig.style.height!==H+'px')fig.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;};
+const ro=new ResizeObserver(draw);ro.observe(fig);draw();
+}
+</script>
+</body>
+</html>

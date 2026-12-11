@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<toestand bwb-id="BWBR0005290">
+ <wetgeving>
+  <wet-besluit>
+   <wettekst>
+    <boek>
+     <kop><label>Boek</label><nr>7</nr><titel>Bijzondere overeenkomsten</titel></kop>
+     <artikel label="Artikel 100" status="goed"><kop><label>Artikel</label><nr>100</nr></kop>
+      <al>Buiten bereik.</al></artikel>
+     <titeldeel>
+      <kop><label>Titel</label><nr>4</nr><titel>Huur</titel></kop>
+      <artikel label="Artikel 252" bwb-ng-variabel-deel="/Boek7/Titeldeel4/Artikel252" status="goed">
+       <kop><label>Artikel</label><nr status="officieel">252</nr></kop>
+       <lid><lidnr>1</lidnr>
+        <al>Een voorstel tot wijziging van de huurprijs moet tenminste twee maanden voor de voorgestelde dag van ingang van de wijziging schriftelijk worden gedaan.</al>
+        <meta-data><jcis><jci verwijzing="jci1.3:c:BWBR0005290&amp;boek=7&amp;artikel=252&amp;lid=1"/></jcis></meta-data>
+       </lid>
+       <lid><lidnr>2</lidnr>
+        <al>Het in lid 1 bedoelde voorstel dient te vermelden:</al>
+        <lijst>
+         <li><li.nr>a.</li.nr><al>de geldende huurprijs;</al></li>
+         <li><li.nr>b.</li.nr><al>het percentage of het bedrag van de wijziging van de <intref doc="x">huurprijs</intref>;</al></li>
+        </lijst>
+       </lid>
+      </artikel>
+      <artikel label="Artikel 253" status="vervallen"><kop><label>Artikel</label><nr>253</nr></kop>
+       <al>[Vervallen per 01-01-2020]</al></artikel>
+      <artikel label="Artikel 217" status="goed">
+       <kop><label>Artikel</label><nr>217</nr></kop>
+       <al>De huurder is verplicht te zijnen koste de kleine herstellingen te verrichten, tenzij deze nodig zijn geworden door het tekortschieten van de verhuurder.</al>
+      </artikel>
+     </titeldeel>
+    </boek>
+   </wettekst>
+  </wet-besluit>
+ </wetgeving>
+</toestand>
