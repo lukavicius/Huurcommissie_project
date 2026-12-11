@@ -2,11 +2,11 @@ __pycache__/
 .pytest_cache/
 .idea/
 data/
-evaluation/results/
+**/evaluation/results/
 .env
 .venv/
 venv/
 *.npy
 *.log
 .env.*
-.claude/settings.local.json
+**/.claude/settings.local.json
